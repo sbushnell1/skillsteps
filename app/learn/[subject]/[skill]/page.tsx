@@ -1,4 +1,4 @@
-// app/learn/[subject]/[skill]/page.tsx
+// app/test/[subject]/[skill]/page.tsx
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { headers } from "next/headers";
@@ -67,9 +67,9 @@ export default async function SkillPage({
   const age = ageStr ? Number(ageStr) : 10;
   const level = levelForAge(age);
 
-  let skill = getSkill(level, subjectSlug, skillSlug);
-  if (!skill) skill = getSkill("y6", subjectSlug, skillSlug);
-  if (!skill) return notFound();
+  const skillMeta =
+    getSkill(level, subjectSlug, skillSlug) ?? getSkill("y6", subjectSlug, skillSlug);
+  if (!skillMeta) return notFound();
 
   const pdfHref = `/pdfs/${level}/${subjectSlug}/${skillSlug}`;
 
@@ -80,7 +80,7 @@ export default async function SkillPage({
     const latest = results[0];
     if (latest?.weaknesses?.length) latestWeak = latest.weaknesses;
   } catch {
-    // ignore — renders without weaknesses
+    // ignore
   }
 
   const weakList = latestWeak.filter(w => w.consideredWeak);
@@ -90,12 +90,12 @@ export default async function SkillPage({
     <div className="skill-hub" style={{ "--accent": subject.color } as React.CSSProperties}>
       <h1 className="h1" style={{ textTransform: "capitalize" }}>{subject.title}</h1>
       <p className="sub">
-        Age {age} (Year {level.replace(/^y/i, "")}). Topic: <strong>{skill.title}</strong>
+        Age {age} (Year {level.replace(/^y/i, "")}). Topic: <strong>{skillMeta.title}</strong>
       </p>
 
       <div className="pill-wrap">
         <Link className="topic-pill topic-pill-link" href={`/learn/${subjectSlug}`}>
-          {skill.title}
+          {skillMeta.title}
         </Link>
       </div>
 
@@ -150,3 +150,4 @@ export default async function SkillPage({
     </div>
   );
 }
+

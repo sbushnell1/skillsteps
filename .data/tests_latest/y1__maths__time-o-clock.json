@@ -1,0 +1,304 @@
+{
+  "runId": "308393cf-f020-490d-9559-3dc665a4b0e7",
+  "userId": "local-dev",
+  "dateISO": "2025-09-12T22:25:18.617Z",
+  "age": 5,
+  "year": "y1",
+  "subject": "maths",
+  "skill": "time-o-clock",
+  "score": 13,
+  "total": 20,
+  "plan": [
+    {
+      "id": "MTH.Y1.TIME.OCLOCK",
+      "title": "Tell time to o’clock",
+      "difficulty": "basic"
+    },
+    {
+      "id": "MTH.Y1.TIME.READ_CLOCKS",
+      "title": "Match analogue clocks to given times",
+      "difficulty": "intermediate"
+    },
+    {
+      "id": "MTH.Y1.TIME.HALFPAST",
+      "title": "Tell time to half past",
+      "difficulty": "intermediate"
+    },
+    {
+      "id": "MTH.Y1.TIME.OCLOCK",
+      "title": "Tell time to o’clock",
+      "difficulty": "basic"
+    },
+    {
+      "id": "MTH.Y1.TIME.HALFPAST",
+      "title": "Tell time to half past",
+      "difficulty": "intermediate"
+    },
+    {
+      "id": "MTH.Y1.TIME.READ_CLOCKS",
+      "title": "Match analogue clocks to given times",
+      "difficulty": "intermediate"
+    },
+    {
+      "id": "MTH.Y1.TIME.OCLOCK",
+      "title": "Tell time to o’clock",
+      "difficulty": "basic"
+    },
+    {
+      "id": "MTH.Y1.TIME.HALFPAST",
+      "title": "Tell time to half past",
+      "difficulty": "intermediate"
+    },
+    {
+      "id": "MTH.Y1.TIME.READ_CLOCKS",
+      "title": "Match analogue clocks to given times",
+      "difficulty": "intermediate"
+    },
+    {
+      "id": "MTH.Y1.TIME.OCLOCK",
+      "title": "Tell time to o’clock",
+      "difficulty": "basic"
+    },
+    {
+      "id": "MTH.Y1.TIME.HALFPAST",
+      "title": "Tell time to half past",
+      "difficulty": "intermediate"
+    },
+    {
+      "id": "MTH.Y1.TIME.READ_CLOCKS",
+      "title": "Match analogue clocks to given times",
+      "difficulty": "intermediate"
+    },
+    {
+      "id": "MTH.Y1.TIME.OCLOCK",
+      "title": "Tell time to o’clock",
+      "difficulty": "basic"
+    },
+    {
+      "id": "MTH.Y1.TIME.HALFPAST",
+      "title": "Tell time to half past",
+      "difficulty": "intermediate"
+    },
+    {
+      "id": "MTH.Y1.TIME.READ_CLOCKS",
+      "title": "Match analogue clocks to given times",
+      "difficulty": "intermediate"
+    },
+    {
+      "id": "MTH.Y1.TIME.OCLOCK",
+      "title": "Tell time to o’clock",
+      "difficulty": "basic"
+    },
+    {
+      "id": "MTH.Y1.TIME.HALFPAST",
+      "title": "Tell time to half past",
+      "difficulty": "intermediate"
+    },
+    {
+      "id": "MTH.Y1.TIME.READ_CLOCKS",
+      "title": "Match analogue clocks to given times",
+      "difficulty": "intermediate"
+    },
+    {
+      "id": "MTH.Y1.TIME.OCLOCK",
+      "title": "Tell time to o’clock",
+      "difficulty": "basic"
+    },
+    {
+      "id": "MTH.Y1.TIME.HALFPAST",
+      "title": "Tell time to half past",
+      "difficulty": "intermediate"
+    }
+  ],
+  "answers": [
+    {
+      "index": 0,
+      "objectiveId": "MTH.Y1.TIME.OCLOCK",
+      "question": "What time is it when the clock shows the big hand on the 12 and the small hand on the 4?",
+      "userAnswer": "4pm",
+      "correct": true,
+      "correctAnswer": "4 o'clock"
+    },
+    {
+      "index": 1,
+      "objectiveId": "MTH.Y1.TIME.READ_CLOCKS",
+      "question": "Look at these three clocks. Clock A shows 3 o'clock, Clock B shows 5 o'clock, and Clock C shows 2 o'clock. Which clock shows the same time as 5 o'clock?",
+      "userAnswer": "cant see 2 titles",
+      "correct": false,
+      "correctAnswer": "Clock B shows 5 o'clock."
+    },
+    {
+      "index": 2,
+      "objectiveId": "MTH.Y1.TIME.HALFPAST",
+      "question": "The clock shows that it is half past 2. What time is it? It is ____.",
+      "userAnswer": "2.30",
+      "correct": true,
+      "correctAnswer": "2.30"
+    },
+    {
+      "index": 3,
+      "objectiveId": "MTH.Y1.TIME.OCLOCK",
+      "question": "If the clock shows the big hand on the 12 and the small hand on the 6, what time is it?",
+      "userAnswer": "6oclock",
+      "correct": false,
+      "correctAnswer": "6 o'clock"
+    },
+    {
+      "index": 4,
+      "objectiveId": "MTH.Y1.TIME.HALFPAST",
+      "question": "True or False: If the clock shows half past 5, it is 5:30.",
+      "userAnswer": "true",
+      "correct": true,
+      "correctAnswer": "true"
+    },
+    {
+      "index": 5,
+      "objectiveId": "MTH.Y1.TIME.READ_CLOCKS",
+      "question": "There are three clocks. Clock 1 shows 7 o'clock, Clock 2 shows 4 o'clock, and Clock 3 shows 6 o'clock. Which clock shows the same time as 6 o'clock?",
+      "userAnswer": "A",
+      "correct": false,
+      "correctAnswer": "Clock 3"
+    },
+    {
+      "index": 6,
+      "objectiveId": "MTH.Y1.TIME.OCLOCK",
+      "question": "What time is it when the clock shows the big hand on the 12 and the small hand on the 8?",
+      "userAnswer": "8 o'clock",
+      "correct": false,
+      "correctAnswer": "8 o'clock"
+    },
+    {
+      "index": 7,
+      "objectiveId": "MTH.Y1.TIME.HALFPAST",
+      "question": "The clock shows half past 3. Is that the same as 3:30 or 3:15?",
+      "userAnswer": "3:30",
+      "correct": true,
+      "correctAnswer": "3:30"
+    },
+    {
+      "index": 8,
+      "objectiveId": "MTH.Y1.TIME.READ_CLOCKS",
+      "question": "There are three clocks. Clock X shows 1 o'clock, Clock Y shows 9 o'clock, and Clock Z shows 4 o'clock. Which clock shows the same time as 1 o'clock?",
+      "userAnswer": "Z",
+      "correct": false,
+      "correctAnswer": "X"
+    },
+    {
+      "index": 9,
+      "objectiveId": "MTH.Y1.TIME.OCLOCK",
+      "question": "If the clock shows the big hand on the 12 and the small hand on the 3, what time is it?",
+      "userAnswer": "3pm",
+      "correct": true,
+      "correctAnswer": "3 o'clock"
+    },
+    {
+      "index": 10,
+      "objectiveId": "MTH.Y1.TIME.HALFPAST",
+      "question": "True or False: If the clock shows half past 4, it is 4:30.",
+      "userAnswer": "true",
+      "correct": true,
+      "correctAnswer": "true"
+    },
+    {
+      "index": 11,
+      "objectiveId": "MTH.Y1.TIME.READ_CLOCKS",
+      "question": "Look at these three clocks. Clock 1 shows 8 o'clock, Clock 2 shows 10 o'clock, and Clock 3 shows 12 o'clock. Which clock shows the same time as 10 o'clock?",
+      "userAnswer": "2",
+      "correct": true,
+      "correctAnswer": "2"
+    },
+    {
+      "index": 12,
+      "objectiveId": "MTH.Y1.TIME.OCLOCK",
+      "question": "What time is it when the clock shows the big hand on the 12 and the small hand on the 10?",
+      "userAnswer": "10pm",
+      "correct": false,
+      "correctAnswer": "10 o'clock"
+    },
+    {
+      "index": 13,
+      "objectiveId": "MTH.Y1.TIME.HALFPAST",
+      "question": "If the clock shows half past 6, is that the same as 6:30 or 6:15?",
+      "userAnswer": "6.30",
+      "correct": true,
+      "correctAnswer": "6:30"
+    },
+    {
+      "index": 14,
+      "objectiveId": "MTH.Y1.TIME.READ_CLOCKS",
+      "question": "There are three clocks. Clock A shows 11 o'clock, Clock B shows 9 o'clock, and Clock C shows 3 o'clock. Which clock shows the same time as 11 o'clock?",
+      "userAnswer": "a",
+      "correct": true,
+      "correctAnswer": "a"
+    },
+    {
+      "index": 15,
+      "objectiveId": "MTH.Y1.TIME.OCLOCK",
+      "question": "A clock shows the big hand on the 12 and the small hand on the 2. What time is it?",
+      "userAnswer": "2 o'clock",
+      "correct": true,
+      "correctAnswer": "2 o'clock"
+    },
+    {
+      "index": 16,
+      "objectiveId": "MTH.Y1.TIME.HALFPAST",
+      "question": "True or False: If the clock shows half past 1, it is 1:30.",
+      "userAnswer": "true",
+      "correct": true,
+      "correctAnswer": "true"
+    },
+    {
+      "index": 17,
+      "objectiveId": "MTH.Y1.TIME.READ_CLOCKS",
+      "question": "Look at these three clocks. Clock 1 shows 4 o'clock, Clock 2 shows 2 o'clock, and Clock 3 shows 7 o'clock. Which clock shows the same time as 4 o'clock?",
+      "userAnswer": "1",
+      "correct": true,
+      "correctAnswer": "1"
+    },
+    {
+      "index": 18,
+      "objectiveId": "MTH.Y1.TIME.OCLOCK",
+      "question": "If the clock shows the big hand on the 12 and the small hand on the 4, what time is it?",
+      "userAnswer": "4 o'clock",
+      "correct": true,
+      "correctAnswer": "4 o'clock"
+    },
+    {
+      "index": 19,
+      "objectiveId": "MTH.Y1.TIME.HALFPAST",
+      "question": "If the clock shows half past 2, is that greater than 2:15 or less than 2:45?",
+      "userAnswer": "both",
+      "correct": false,
+      "correctAnswer": "2:15 is less than half past 2, and 2:45 is greater than half past 2."
+    }
+  ],
+  "weaknesses": [
+    {
+      "objectiveId": "MTH.Y1.TIME.READ_CLOCKS",
+      "title": "Match analogue clocks to given times",
+      "difficulty": "intermediate",
+      "attempts": 6,
+      "correct": 3,
+      "accuracy": 0.5,
+      "consideredWeak": true
+    },
+    {
+      "objectiveId": "MTH.Y1.TIME.OCLOCK",
+      "title": "Tell time to o’clock",
+      "difficulty": "basic",
+      "attempts": 7,
+      "correct": 4,
+      "accuracy": 0.571,
+      "consideredWeak": true
+    },
+    {
+      "objectiveId": "MTH.Y1.TIME.HALFPAST",
+      "title": "Tell time to half past",
+      "difficulty": "intermediate",
+      "attempts": 7,
+      "correct": 6,
+      "accuracy": 0.857,
+      "consideredWeak": false
+    }
+  ]
+}

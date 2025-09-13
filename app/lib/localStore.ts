@@ -23,12 +23,12 @@ export type ObjectiveWeakness = {
 
 export type TestResult = {
   runId?: string;          // optional for back-compat
-  userId: string;
+  userId: string;          // placeholder
   dateISO: string;
   age: number;
-  year: string;
-  subject: string;
-  skill: string;
+  year: string;            // y1..y6
+  subject: string;         // subjectSlug
+  skill: string;           // skillSlug
   score: number;
   total: number;
   plan: Array<{ id: string; title: string; difficulty: "basic" | "intermediate" | "stretch" }>;
@@ -49,39 +49,52 @@ export type TrendRow = {
   accuracy: number;
 };
 
-const ROOT_RESULTS = path.join(process.cwd(), ".data", "tests");
+const ROOT_HISTORY = path.join(process.cwd(), ".data", "tests_history");
+const ROOT_LATEST  = path.join(process.cwd(), ".data", "tests_latest");
 const ROOT_TRENDS  = path.join(process.cwd(), ".data", "trends");
 
-function testKey(year: string, subject: string, skill: string) {
-  return `${year}__${subject}__${skill}.jsonl`;
+function key(year: string, subject: string, skill: string) {
+  return `${year}__${subject}__${skill}`;
+}
+function historyPath(year: string, subject: string, skill: string) {
+  return path.join(ROOT_HISTORY, key(year, subject, skill) + ".jsonl");
+}
+function latestPath(year: string, subject: string, skill: string) {
+  return path.join(ROOT_LATEST, key(year, subject, skill) + ".json");
 }
 
 async function ensureDir(p: string) {
   await fs.mkdir(p, { recursive: true });
 }
 
-/* ---------- Results (full-fidelity) ---------- */
-
+/** Save (1) append to history and (2) overwrite per-skill latest snapshot */
 export async function saveTestResult(res: TestResult): Promise<void> {
-  await ensureDir(ROOT_RESULTS);
-  const file = path.join(ROOT_RESULTS, testKey(res.year, res.subject, res.skill));
-  const line = JSON.stringify(res) + "\n";
-  await fs.appendFile(file, line, "utf8");
-  console.log("[results] saved →", file);
+  await Promise.all([ensureDir(ROOT_HISTORY), ensureDir(ROOT_LATEST)]);
+  const hist = historyPath(res.year, res.subject, res.skill);
+  const snap = latestPath(res.year, res.subject, res.skill);
+
+  // append history
+  await fs.appendFile(hist, JSON.stringify(res) + "\n", "utf8");
+  // overwrite latest snapshot
+  await fs.writeFile(snap, JSON.stringify(res, null, 2), "utf8");
+
+  console.log("[results] history →", hist);
+  console.log("[results] latest  →", snap);
 }
 
+/** Read the newest N from history (for charts/debug) */
 export async function getRecentResults(opts: {
   year: string;
   subject: string;
   skill: string;
   limit?: number;
 }): Promise<TestResult[]> {
-  const file = path.join(ROOT_RESULTS, testKey(opts.year, opts.subject, opts.skill));
+  const file = historyPath(opts.year, opts.subject, opts.skill);
   try {
     const raw = await fs.readFile(file, "utf8");
     const lines = raw.split("\n").filter(Boolean);
     const parsed = lines.map((l) => JSON.parse(l) as TestResult);
-    parsed.sort((a, b) => (a.dateISO < b.dateISO ? 1 : -1)); // newest first
+    parsed.sort((a, b) => (a.dateISO < b.dateISO ? 1 : -1));
     return parsed.slice(0, opts.limit ?? 10);
   } catch (e: unknown) {
     const err = e as NodeJS.ErrnoException;
@@ -90,15 +103,35 @@ export async function getRecentResults(opts: {
   }
 }
 
-/* ---------- Trends (chart-friendly summaries) ---------- */
+/** Get the single latest snapshot for a skill (used by Learn + Results page) */
+export async function getLatestResult(opts: {
+  year: string;
+  subject: string;
+  skill: string;
+}): Promise<TestResult | null> {
+  const file = latestPath(opts.year, opts.subject, opts.skill);
+  try {
+    const raw = await fs.readFile(file, "utf8");
+    return JSON.parse(raw) as TestResult;
+  } catch (e: unknown) {
+    const err = e as NodeJS.ErrnoException;
+    if (err?.code === "ENOENT") return null;
+    throw err;
+  }
+}
+
+/* ---------- Trends (chart-friendly “ALL” dataset) ---------- */
 
 const TRENDS_FILE = path.join(ROOT_TRENDS, "all.jsonl");
 
 export async function saveTrendRows(rows: TrendRow[]): Promise<void> {
   if (!rows.length) return;
   await ensureDir(ROOT_TRENDS);
-  const payload = rows.map((r) => JSON.stringify(r)).join("\n") + "\n";
-  await fs.appendFile(TRENDS_FILE, payload, "utf8");
+  await fs.appendFile(
+    TRENDS_FILE,
+    rows.map((r) => JSON.stringify(r)).join("\n") + "\n",
+    "utf8"
+  );
   console.log("[trends] +", rows.length, "rows →", TRENDS_FILE);
 }
 
@@ -118,10 +151,10 @@ export async function getTrendRows(opts?: {
     if (opts?.skill)     filtered = filtered.filter(r => r.skill === opts.skill);
     if (opts?.objective) filtered = filtered.filter(r => r.objective === opts.objective);
 
-    const sinceISO = opts?.sinceISO; // narrow first
+    const sinceISO = opts?.sinceISO; // narrow first to fix TS “possibly undefined”
     if (sinceISO) filtered = filtered.filter(r => r.dateISO >= sinceISO);
 
-    filtered.sort((a, b) => (a.dateISO < b.dateISO ? 1 : -1)); // newest first
+    filtered.sort((a, b) => (a.dateISO < b.dateISO ? 1 : -1));
     return opts?.limit ? filtered.slice(0, opts.limit) : filtered;
   } catch (e: unknown) {
     const err = e as NodeJS.ErrnoException;

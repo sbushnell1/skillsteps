@@ -1,56 +1,44 @@
-// app/learn/[subject]/page.tsx
+// app/test/[subject]/page.tsx
 import Link from "next/link";
-import { redirect, notFound } from "next/navigation";
+import { notFound } from "next/navigation";
 import { headers } from "next/headers";
 import { SUBJECTS } from "@/data/subjects";
 import { getSkills, type SubjectSlug } from "@/data/curriculum";
 import { levelForAge } from "@/data/ages";
 
-export const dynamic = "force-dynamic"; // read cookies each request
+export const dynamic = "force-dynamic";
 
-export default async function SubjectPage({
+export default async function LearnSubjectPage({
   params,
 }: { params: Promise<{ subject: SubjectSlug }> }) {
-  const { subject: subjectSlug } = await params;
+  const { subject } = await params;
 
-  if (subjectSlug === "languages") redirect("/learn/languages");
-
-  const subject = SUBJECTS.find(s => s.slug === subjectSlug);
-  if (!subject) return notFound();
+  const subj = SUBJECTS.find(s => s.slug === subject);
+  if (!subj) return notFound();
 
   const hdrs = await headers();
   const cookieHeader = hdrs.get("cookie") ?? "";
-  const readCookie = (name: string): string | undefined => {
-    const esc = name.replace(/[-/\\^$*+?.()|[\]{}]/g, "\\$&");
-    const m = cookieHeader.match(new RegExp(`(?:^|;\\s*)${esc}=([^;]*)`));
-    return m ? decodeURIComponent(m[1]) : undefined;
-  };
+  const m = cookieHeader.match(/(?:^|;\s*)ss\.age=([^;]*)/);
+  const age = m ? Number(decodeURIComponent(m[1])) : 10;
+  const level = levelForAge(age);
 
-  const ageStr = readCookie("ss.age");
-  const age = ageStr ? Number(ageStr) : 10;
-  const level = levelForAge(age); // e.g. "y5" | "y6"
-
-  // Pull skills for this level; graceful fallback to y6 while you build other years
-  let skills = getSkills(level, subject.slug);
-  if (skills.length === 0) skills = getSkills("y6", subject.slug);
+  const skills = getSkills(level, subject) ?? [];
 
   return (
-    <div style={{ "--accent": subject.color } as React.CSSProperties}>
-      <h1 className="h1">{subject.title}</h1>
-      <p className="sub">
-        Age {age} (Year {level.replace(/^y/i, "")}). Click <Link href="/settings">here</Link> to change this.
-      </p>
+    <div className="skill-hub" style={{ "--accent": subj.color } as React.CSSProperties}>
+      <h1 className="h1" style={{ textTransform: "capitalize" }}>{subj.title}</h1>
+      <p className="sub">Pick a topic to explore or practise.</p>
 
       <div className="skill-grid">
-        {skills.map((skill) => (
+        {skills.map(sk => (
           <Link
-            key={skill.slug}
-            href={`/learn/${subject.slug}/${skill.slug}`}
+            key={sk.slug}
+            href={`/learn/${subject}/${sk.slug}`}
             className="skill-card"
-            aria-label={skill.title}
+            style={{ background: subj.color }}
           >
             <div className="skill-inner">
-              <div className="skill-label">{skill.title}</div>
+              <div className="skill-label">{sk.title}</div>
             </div>
           </Link>
         ))}

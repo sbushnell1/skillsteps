@@ -1,0 +1,304 @@
+{
+  "runId": "0f5920be-0f8c-4d0c-b045-f349185506bf",
+  "userId": "local-dev",
+  "dateISO": "2025-09-13T14:49:06.116Z",
+  "age": 5,
+  "year": "y1",
+  "subject": "maths",
+  "skill": "shape-2d-3d",
+  "score": 6,
+  "total": 20,
+  "plan": [
+    {
+      "id": "MTH.Y1.SHP.NAME_2D",
+      "title": "Name common 2D shapes (circle, triangle, square, rectangle)",
+      "difficulty": "basic"
+    },
+    {
+      "id": "MTH.Y1.SHP.NAME_3D",
+      "title": "Name common 3D shapes (cube, cuboid, sphere, cone)",
+      "difficulty": "intermediate"
+    },
+    {
+      "id": "MTH.Y1.SHP.SIMPLE_PROP",
+      "title": "Describe simple properties (sides, corners, faces)",
+      "difficulty": "intermediate"
+    },
+    {
+      "id": "MTH.Y1.SHP.NAME_2D",
+      "title": "Name common 2D shapes (circle, triangle, square, rectangle)",
+      "difficulty": "basic"
+    },
+    {
+      "id": "MTH.Y1.SHP.NAME_3D",
+      "title": "Name common 3D shapes (cube, cuboid, sphere, cone)",
+      "difficulty": "intermediate"
+    },
+    {
+      "id": "MTH.Y1.SHP.SIMPLE_PROP",
+      "title": "Describe simple properties (sides, corners, faces)",
+      "difficulty": "intermediate"
+    },
+    {
+      "id": "MTH.Y1.SHP.NAME_2D",
+      "title": "Name common 2D shapes (circle, triangle, square, rectangle)",
+      "difficulty": "basic"
+    },
+    {
+      "id": "MTH.Y1.SHP.NAME_3D",
+      "title": "Name common 3D shapes (cube, cuboid, sphere, cone)",
+      "difficulty": "intermediate"
+    },
+    {
+      "id": "MTH.Y1.SHP.SIMPLE_PROP",
+      "title": "Describe simple properties (sides, corners, faces)",
+      "difficulty": "intermediate"
+    },
+    {
+      "id": "MTH.Y1.SHP.NAME_2D",
+      "title": "Name common 2D shapes (circle, triangle, square, rectangle)",
+      "difficulty": "basic"
+    },
+    {
+      "id": "MTH.Y1.SHP.NAME_3D",
+      "title": "Name common 3D shapes (cube, cuboid, sphere, cone)",
+      "difficulty": "intermediate"
+    },
+    {
+      "id": "MTH.Y1.SHP.SIMPLE_PROP",
+      "title": "Describe simple properties (sides, corners, faces)",
+      "difficulty": "intermediate"
+    },
+    {
+      "id": "MTH.Y1.SHP.NAME_2D",
+      "title": "Name common 2D shapes (circle, triangle, square, rectangle)",
+      "difficulty": "basic"
+    },
+    {
+      "id": "MTH.Y1.SHP.NAME_3D",
+      "title": "Name common 3D shapes (cube, cuboid, sphere, cone)",
+      "difficulty": "intermediate"
+    },
+    {
+      "id": "MTH.Y1.SHP.SIMPLE_PROP",
+      "title": "Describe simple properties (sides, corners, faces)",
+      "difficulty": "intermediate"
+    },
+    {
+      "id": "MTH.Y1.SHP.NAME_2D",
+      "title": "Name common 2D shapes (circle, triangle, square, rectangle)",
+      "difficulty": "basic"
+    },
+    {
+      "id": "MTH.Y1.SHP.NAME_3D",
+      "title": "Name common 3D shapes (cube, cuboid, sphere, cone)",
+      "difficulty": "intermediate"
+    },
+    {
+      "id": "MTH.Y1.SHP.SIMPLE_PROP",
+      "title": "Describe simple properties (sides, corners, faces)",
+      "difficulty": "intermediate"
+    },
+    {
+      "id": "MTH.Y1.SHP.NAME_2D",
+      "title": "Name common 2D shapes (circle, triangle, square, rectangle)",
+      "difficulty": "basic"
+    },
+    {
+      "id": "MTH.Y1.SHP.NAME_3D",
+      "title": "Name common 3D shapes (cube, cuboid, sphere, cone)",
+      "difficulty": "intermediate"
+    }
+  ],
+  "answers": [
+    {
+      "index": 0,
+      "objectiveId": "MTH.Y1.SHP.NAME_2D",
+      "question": "What shape has three sides and three corners?",
+      "userAnswer": "triangle",
+      "correct": true,
+      "correctAnswer": "triangle"
+    },
+    {
+      "index": 1,
+      "objectiveId": "MTH.Y1.SHP.NAME_3D",
+      "question": "Which shape is round like a ball: a cube, a cuboid, a sphere, or a cone?",
+      "userAnswer": "sphere",
+      "correct": true,
+      "correctAnswer": "sphere"
+    },
+    {
+      "index": 2,
+      "objectiveId": "MTH.Y1.SHP.SIMPLE_PROP",
+      "question": "A square has ___ sides and ___ corners. A cube has ___ faces.",
+      "userAnswer": "4 and 4, cube hjas 8",
+      "correct": false,
+      "correctAnswer": "4 and 4, cube has 6"
+    },
+    {
+      "index": 3,
+      "objectiveId": "MTH.Y1.SHP.NAME_2D",
+      "question": "A pizza is round and flat. What shape is the pizza?",
+      "userAnswer": "circle",
+      "correct": true,
+      "correctAnswer": "circle"
+    },
+    {
+      "index": 4,
+      "objectiveId": "MTH.Y1.SHP.NAME_3D",
+      "question": "True or False: A cone has a flat base and pointed top.",
+      "userAnswer": "false",
+      "correct": false,
+      "correctAnswer": "true"
+    },
+    {
+      "index": 5,
+      "objectiveId": "MTH.Y1.SHP.SIMPLE_PROP",
+      "question": "How many corners does a triangle have? A triangle has ___ corners and ___ sides.",
+      "userAnswer": "2",
+      "correct": false,
+      "correctAnswer": "3 corners and 3 sides"
+    },
+    {
+      "index": 6,
+      "objectiveId": "MTH.Y1.SHP.NAME_2D",
+      "question": "What shape has four equal sides and looks like a box?",
+      "userAnswer": "square",
+      "correct": true,
+      "correctAnswer": "square"
+    },
+    {
+      "index": 7,
+      "objectiveId": "MTH.Y1.SHP.NAME_3D",
+      "question": "Which shape has 6 faces that are all squares: a cube, a cuboid, a sphere, or a cone?",
+      "userAnswer": "cuboid",
+      "correct": false,
+      "correctAnswer": "cube"
+    },
+    {
+      "index": 8,
+      "objectiveId": "MTH.Y1.SHP.SIMPLE_PROP",
+      "question": "A rectangle has ___ sides and ___ corners. A cylinder has ___ faces.",
+      "userAnswer": "2",
+      "correct": false,
+      "correctAnswer": "4 sides and 4 corners. A cylinder has 3 faces."
+    },
+    {
+      "index": 9,
+      "objectiveId": "MTH.Y1.SHP.NAME_2D",
+      "question": "You have a book that is flat and has four sides. What shape is the book?",
+      "userAnswer": "rectangle",
+      "correct": true,
+      "correctAnswer": "rectangle"
+    },
+    {
+      "index": 10,
+      "objectiveId": "MTH.Y1.SHP.NAME_3D",
+      "question": "True or False: A cuboid looks like a box and has 6 flat faces.",
+      "userAnswer": "false",
+      "correct": false,
+      "correctAnswer": "true"
+    },
+    {
+      "index": 11,
+      "objectiveId": "MTH.Y1.SHP.SIMPLE_PROP",
+      "question": "How many faces does a cube have? A cube has A) 4 faces, B) 6 faces, C) 8 faces.",
+      "userAnswer": "1",
+      "correct": false,
+      "correctAnswer": "B) 6 faces"
+    },
+    {
+      "index": 12,
+      "objectiveId": "MTH.Y1.SHP.NAME_2D",
+      "question": "What shape has four sides but only two long sides and two short sides?",
+      "userAnswer": "triangle",
+      "correct": false,
+      "correctAnswer": "rectangle"
+    },
+    {
+      "index": 13,
+      "objectiveId": "MTH.Y1.SHP.NAME_3D",
+      "question": "Which shape is pointed at one end and wide at the bottom: a cube, a cuboid, a sphere, or a cone?",
+      "userAnswer": "cone",
+      "correct": true,
+      "correctAnswer": "cone"
+    },
+    {
+      "index": 14,
+      "objectiveId": "MTH.Y1.SHP.SIMPLE_PROP",
+      "question": "A circle has ___ sides and ___ corners. A triangle has ___ sides and ___ corners.",
+      "userAnswer": "2",
+      "correct": false,
+      "correctAnswer": "A circle has 0 sides and 0 corners. A triangle has 3 sides and 3 corners."
+    },
+    {
+      "index": 15,
+      "objectiveId": "MTH.Y1.SHP.NAME_2D",
+      "question": "You see a sign that is shaped like a flat slice of cake with three edges. What shape is the sign?",
+      "userAnswer": "sphere",
+      "correct": false,
+      "correctAnswer": "triangle"
+    },
+    {
+      "index": 16,
+      "objectiveId": "MTH.Y1.SHP.NAME_3D",
+      "question": "True or False: A sphere is shaped like a ball and has no edges.",
+      "userAnswer": "false",
+      "correct": false,
+      "correctAnswer": "true"
+    },
+    {
+      "index": 17,
+      "objectiveId": "MTH.Y1.SHP.SIMPLE_PROP",
+      "question": "A rectangle has A) 2 sides and 2 corners, B) 4 sides and 4 corners, C) 3 sides and 3 corners.",
+      "userAnswer": "c",
+      "correct": false,
+      "correctAnswer": "B"
+    },
+    {
+      "index": 18,
+      "objectiveId": "MTH.Y1.SHP.NAME_2D",
+      "question": "What shape has three corners and looks like a slice of cheese?",
+      "userAnswer": "cheese",
+      "correct": false,
+      "correctAnswer": "triangle"
+    },
+    {
+      "index": 19,
+      "objectiveId": "MTH.Y1.SHP.NAME_3D",
+      "question": "Which shape is round all over and can roll: a cube, a cuboid, a sphere, or a cone?",
+      "userAnswer": "cube",
+      "correct": false,
+      "correctAnswer": "sphere"
+    }
+  ],
+  "weaknesses": [
+    {
+      "objectiveId": "MTH.Y1.SHP.SIMPLE_PROP",
+      "title": "Describe simple properties (sides, corners, faces)",
+      "difficulty": "intermediate",
+      "attempts": 6,
+      "correct": 0,
+      "accuracy": 0,
+      "consideredWeak": true
+    },
+    {
+      "objectiveId": "MTH.Y1.SHP.NAME_3D",
+      "title": "Name common 3D shapes (cube, cuboid, sphere, cone)",
+      "difficulty": "intermediate",
+      "attempts": 7,
+      "correct": 2,
+      "accuracy": 0.286,
+      "consideredWeak": true
+    },
+    {
+      "objectiveId": "MTH.Y1.SHP.NAME_2D",
+      "title": "Name common 2D shapes (circle, triangle, square, rectangle)",
+      "difficulty": "basic",
+      "attempts": 7,
+      "correct": 4,
+      "accuracy": 0.571,
+      "consideredWeak": true
+    }
+  ]
+}

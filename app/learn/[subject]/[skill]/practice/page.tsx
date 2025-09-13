@@ -14,7 +14,7 @@ export default async function PracticePage({
   searchParams,
 }: {
   params: Promise<{ subject: SubjectSlug; skill: string }>;
-  searchParams?: { focus?: string };
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { subject: subjectSlug, skill: skillSlug } = await params;
 
@@ -27,41 +27,51 @@ export default async function PracticePage({
   const age = ageMatch ? Number(decodeURIComponent(ageMatch[1])) : 10;
   const level = levelForAge(age);
 
-  let skill = getSkill(level, subjectSlug, skillSlug);
-  if (!skill) skill = getSkill("y6", subjectSlug, skillSlug);
-  if (!skill) return notFound();
+  const skillMeta =
+    getSkill(level, subjectSlug, skillSlug) ?? getSkill("y6", subjectSlug, skillSlug);
+  if (!skillMeta) return notFound();
 
-  const wantsWeak = (searchParams?.focus ?? "").toLowerCase() === "weak";
+  const sp = await (searchParams ?? Promise.resolve({}));
+  const wantsWeak =
+    (typeof sp.focus === "string" ? sp.focus : "").toLowerCase() === "weak";
+
   let weaknessIds: string[] = [];
   if (wantsWeak) {
     try {
-      const results = await getRecentResults({ year: level, subject: subjectSlug, skill: skillSlug, limit: 1 });
+      const results = await getRecentResults({
+        year: level, subject: subjectSlug, skill: skillSlug, limit: 1
+      });
       const latest = results[0];
       if (latest?.weaknesses?.length) {
-        weaknessIds = latest.weaknesses.filter((w: ObjectiveWeakness) => w.consideredWeak).map(w => w.objectiveId);
+        weaknessIds = latest.weaknesses
+          .filter((w: ObjectiveWeakness) => w.consideredWeak)
+          .map((w) => w.objectiveId);
       }
-    } catch { /* ignore */ }
+    } catch {
+      /* ignore */
+    }
   }
 
   return (
     <div className="skill-hub" style={{ "--accent": subject.color } as React.CSSProperties}>
       <h1 className="h1" style={{ textTransform: "capitalize" }}>
-        {subject.title} — {skill.title}
+        {subject.title} — {skillMeta.title}
       </h1>
       <p className="sub">
-        Practise <strong>{skill.title}</strong> at Year {level.replace(/^y/i, "")}. One question at a time, with instant marking.
+        Practise <strong>{skillMeta.title}</strong> at Year {level.replace(/^y/i, "")}. One
+        question at a time, with instant marking.
       </p>
 
       <PracticeTrainer
         subject={subject.title}
         subjectSlug={subjectSlug}
         skillSlug={skillSlug}
-        skillTitle={skill.title}
+        skillTitle={skillMeta.title}
         level={level}
         age={age}
-        objectives={skill.objectives ?? []}
+        objectives={skillMeta.objectives ?? []}
         weaknesses={weaknessIds}                 // objectiveIds seeded from latest result
-        defaultFocusWeaknesses={wantsWeak}       // <-- default the toggle ON when ?focus=weak
+        defaultFocusWeaknesses={wantsWeak}       // defaults toggle ON when ?focus=weak
       />
     </div>
   );

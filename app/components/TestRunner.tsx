@@ -1,62 +1,112 @@
+// components/TestRunner.tsx
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import React from "react";
+import { useMemo, useRef, useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 
 type PlanItem = { id: string; title: string; difficulty: "basic" | "intermediate" | "stretch" };
 
 type Props = {
+  subject: string;
   subjectSlug: string;
-  subjectTitle: string;
   skillSlug: string;
   skillTitle: string;
-  level: string;
+  level: string;   // e.g. "y6"
   age: number;
-  total?: number; // default 20
+  total?: number;  // default 20
+  showHeader?: boolean; // default true
 };
 
-type Marked = {
+type QA = {
   i: number;
   question: string;
-  userAnswer: string;
-  correct: boolean;
-  correctAnswer: string;
+  userAnswer?: string;
+  correctAnswer?: string;
+  correct?: boolean;
+  rationale?: string;
 };
 
-export default function TestRunner(props: Props) {
-  const [loading, setLoading] = useState(false);
-  const [started, setStarted] = useState(false);
-  const [finished, setFinished] = useState(false);
+/** Safe fetch that only parses JSON if the response is JSON. Throws helpful errors otherwise. */
+/** Safe fetch that only parses JSON if the response is JSON. Throws helpful errors otherwise. */
+function hasErrorString(x: unknown): x is { error: string } {
+  return typeof x === "object" && x !== null && typeof (x as { error?: unknown }).error === "string";
+}
 
+async function fetchJSON<T>(url: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(url, init);
+  const ct = res.headers.get("content-type") || "";
+  const isJSON = ct.includes("application/json");
+
+  if (!isJSON) {
+    const text = await res.text().catch(() => "");
+    throw new Error(
+      `Expected JSON but got ${ct || "unknown content type"}: ${text.slice(0, 120)}`
+    );
+  }
+
+  let body: unknown;
+  try {
+    body = await res.json();
+  } catch {
+    body = {};
+  }
+
+  if (!res.ok) {
+    const msg = hasErrorString(body) ? body.error : res.statusText;
+    throw new Error(`HTTP ${res.status}: ${msg}`);
+  }
+
+  return body as T;
+}
+
+
+export default function TestRunner(props: Props) {
+  const router = useRouter();
+
+  const total = props.total ?? 20;
+  const showHeader = props.showHeader ?? true;
+
+  // run state
+  const [started, setStarted] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [plan, setPlan] = useState<PlanItem[]>([]);
   const [index, setIndex] = useState(0);
-  const [question, setQuestion] = useState<string>("");
-  const [input, setInput] = useState("");
-  const [marks, setMarks] = useState<Marked[]>([]);
-  const [feedback, setFeedback] = useState<{ correct: boolean; correctAnswer: string; rationale: string } | null>(null);
+  const [items, setItems] = useState<QA[]>([]);
   const [score, setScore] = useState(0);
 
-  const inputRef = useRef<HTMLInputElement>(null);
-  const total = props.total ?? 20;
+  // feedback-then-next flow
+  const [awaitingNext, setAwaitingNext] = useState(false);
+  const [pendingNextQ, setPendingNextQ] = useState<string | null>(null);
+  const [lastMarked, setLastMarked] = useState<QA | null>(null);
 
+  const inputRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
-    if (started && !finished) inputRef.current?.focus();
-  }, [started, finished, index]);
+    if (started && !awaitingNext) inputRef.current?.focus();
+  }, [started, index, awaitingNext]);
+
+  const header = useMemo(
+    () => `Test — ${props.subject} · ${props.skillTitle}`,
+    [props.subject, props.skillTitle]
+  );
 
   const start = async () => {
-    setLoading(true);
     setStarted(true);
-    setFinished(false);
-    setPlan([]);
+    setLoading(true);
     setIndex(0);
-    setQuestion("");
-    setInput("");
-    setMarks([]);
-    setFeedback(null);
+    setItems([]);
     setScore(0);
+    setLastMarked(null);
+    setAwaitingNext(false);
+    setPendingNextQ(null);
 
     try {
-      const res = await fetch("/api/test/next", {
+      type InitResp = {
+        plan: PlanItem[];
+        first: { index: number; question: string };
+        total: number;
+      };
+
+      const data = await fetchJSON<InitResp>("/api/test/next", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -68,118 +118,197 @@ export default function TestRunner(props: Props) {
           total,
         }),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data?.error || "Failed to start test");
 
-      setPlan(data.plan as PlanItem[]);
-      setIndex(data.first.index as number);
-      setQuestion(String(data.first.question || ""));
+      setPlan(data.plan);
+      setIndex(data.first.index);
+      setItems([{ i: data.first.index, question: data.first.question }]);
     } catch (e) {
       console.error(e);
-      alert("Could not start the test. Please try again.");
+      alert("Could not start test. Please try again.");
       setStarted(false);
     } finally {
       setLoading(false);
     }
   };
 
+  const [input, setInput] = useState("");
+
   const submit = async () => {
-    if (!input.trim() || loading || finished) return;
+    if (!started || loading || awaitingNext) return;
+    const cur = items[index];
+    const answer = input.trim();
+    if (!answer) return;
+
     setLoading(true);
     try {
-      const res = await fetch("/api/test/next", {
+      type GradeNext = {
+        finish: false;
+        correct: boolean;
+        correctAnswer: string;
+        rationale: string;
+        next: { index: number; question: string };
+      };
+      type GradeFinish = {
+        finish: true;
+        correct: boolean;
+        correctAnswer: string;
+        rationale: string;
+        score: number;
+        total: number;
+        runId?: string;
+      };
+
+      const data = await fetchJSON<GradeNext | GradeFinish>("/api/test/next", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           mode: "grade",
           plan,
           index,
-          last: { question, userAnswer: input.trim() },
-          history: marks,
+          last: { question: cur.question, userAnswer: answer },
+          history: items
+            .slice(0, index)
+            .filter((x) => x.userAnswer !== undefined)
+            .map((x) => ({
+              i: x.i,
+              question: x.question,
+              userAnswer: x.userAnswer!,
+              correct: !!x.correct,
+              correctAnswer: x.correctAnswer ?? "",
+            })),
           level: props.level,
           subject: props.subjectSlug,
           skill: props.skillSlug,
           age: props.age,
         }),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data?.error || "Failed to grade");
 
-      const m: Marked = {
-        i: index,
-        question,
-        userAnswer: input.trim(),
-        correct: !!data.correct,
-        correctAnswer: String(data.correctAnswer ?? ""),
+      // friendlier copy
+      const tidy = (s?: string) =>
+        String(s ?? "")
+          .replace(/\b[Tt]he learner\b/g, "You")
+          .replace(/\bHe\/she\b/gi, "You")
+          .replace(/\bTheir\b/g, "Your");
+
+      // fields shared by both GradeNext and GradeFinish — read directly, no 'any'
+      const marked: QA = {
+        ...cur,
+        userAnswer: answer,
+        correct: data.correct,
+        correctAnswer: data.correctAnswer,
+        rationale: tidy(data.rationale),
       };
-      setMarks(prev => [...prev, m]);
-      setFeedback({ correct: !!data.correct, correctAnswer: m.correctAnswer, rationale: String(data.rationale ?? "") });
-      if (data.correct) setScore(s => s + 1);
+
+      const next = [...items];
+      next[index] = marked;
+      setItems(next);
+      setLastMarked(marked);
+      setScore((s) => (marked.correct ? s + 1 : s));
+      setInput("");
 
       if (data.finish) {
-        setFinished(true);
-      } else {
-        setIndex(Number(data.next.index ?? index + 1));
-        setQuestion(String(data.next.question || ""));
-        setInput("");
+        // data is GradeFinish here
+        const params = new URLSearchParams();
+        if (data.runId) params.set("runId", data.runId);
+          router.push(
+            `/test/${props.subjectSlug}/${props.skillSlug}/result${params.toString() ? `?${params}` : ""}`
+        );
+
+        return;
       }
+
+      // else branch: data is GradeNext
+      setPendingNextQ(data.next.question);
+      setAwaitingNext(true);
     } catch (e) {
       console.error(e);
-      alert("Could not submit answer.");
+      alert("Could not submit that answer. Please try again.");
     } finally {
       setLoading(false);
     }
   };
 
-  const reset = () => {
-    setStarted(false);
-    setFinished(false);
-    setPlan([]);
-    setIndex(0);
-    setQuestion("");
+  const goNext = () => {
+    if (!awaitingNext || !pendingNextQ) return;
+    const curr = items[index];
+    const nxt: QA = { i: curr.i + 1, question: pendingNextQ };
+    setItems((arr) => [...arr, nxt]);
+    setIndex((i) => i + 1);
+    setAwaitingNext(false);
+    setPendingNextQ(null);
+    setLastMarked(null);
     setInput("");
-    setMarks([]);
-    setFeedback(null);
-    setScore(0);
+    inputRef.current?.focus();
   };
 
   return (
-    <div className="practice-card">
-      {!started ? (
+    <div>
+      {showHeader && (
         <>
-          <div className="practice-row">
-            <div className="practice-label">Questions</div>
-            <div>{total}</div>
-          </div>
-          <button className="composer-btn" onClick={start} disabled={loading}>Start Test</button>
+          <h1 className="h1">{header}</h1>
+          <p className="sub">
+            20 questions covering core and stretch objectives. Instant marking; score at the end.
+          </p>
         </>
+      )}
+
+      {!started ? (
+        <div className="practice-card" style={{ borderColor: "var(--accent)", maxWidth: 920 }}>
+          <div className="practice-row" style={{ alignItems: "center" }}>
+            <div className="practice-label">Questions</div>
+            <div style={{ fontWeight: 600, fontSize: 18 }}>{total}</div>
+          </div>
+          <div className="practice-row" style={{ marginTop: 10 }}>
+            <div className="practice-label">Level</div>
+            <div>
+              Year {props.level.replace(/^y/i, "")} (age {props.age})
+            </div>
+          </div>
+          <div style={{ marginTop: 16 }}>
+            <button className="composer-btn" onClick={start} disabled={loading}>
+              Start Test
+            </button>
+          </div>
+        </div>
       ) : (
-        <>
+        <div className="practice-card" style={{ borderColor: "var(--accent)", maxWidth: 920 }}>
           <div className="practice-top">
-            <div>Q{index + 1} of {plan.length || total}</div>
-            <div>Score: {score}/{plan.length || total}</div>
+            <div>
+              Q{items[index]?.i + 1} of {total}
+            </div>
+            <div>
+              Score: {score}/{total}
+            </div>
           </div>
 
           <div className="practice-q">
             <div className="practice-q-title">Question</div>
-            <div className="practice-q-body">{question}</div>
+            <div className="practice-q-body">{items[index]?.question}</div>
           </div>
 
-          {feedback && (
-            <div className={`practice-mark ${feedback.correct ? "ok" : "nope"}`}>
-              {feedback.correct ? "Correct!" : "Not quite."}
+          {lastMarked && (
+            <div className={`practice-mark ${lastMarked.correct ? "ok" : "nope"}`}>
+              {lastMarked.correct ? "Correct!" : "Not quite."}
               <div className="practice-mark-sub">
-                {feedback.correct ? (feedback.rationale || "Nice work!") : (
-                  <>The answer should be <strong>{feedback.correctAnswer}</strong>{feedback.rationale ? ` — ${feedback.rationale}` : ""}</>
+                {lastMarked.correct ? (
+                  lastMarked.rationale || "Great job!"
+                ) : (
+                  <>
+                    The answer should be <strong>{lastMarked.correctAnswer}</strong>
+                    {lastMarked.rationale ? <> — {lastMarked.rationale}</> : null}
+                  </>
                 )}
               </div>
             </div>
           )}
 
-          {!finished ? (
+          {!awaitingNext ? (
             <form
               className="composer"
-              onSubmit={(e) => { e.preventDefault(); submit(); }}
+              onSubmit={(e) => {
+                e.preventDefault();
+                submit();
+              }}
             >
               <input
                 ref={inputRef}
@@ -190,18 +319,17 @@ export default function TestRunner(props: Props) {
                 disabled={loading}
               />
               <button className="composer-btn" type="submit" disabled={loading || !input.trim()}>
-                {index + 1 === (plan.length || total) ? "Finish" : "Submit"}
+                {index + 1 === total ? "Finish" : "Submit"}
               </button>
             </form>
           ) : (
-            <div className="practice-summary">
-              <div className="practice-score">Final score: {score} / {plan.length || total}</div>
-              <div className="practice-actions">
-                <button className="chip" onClick={reset}>Take again</button>
-              </div>
+            <div style={{ marginTop: 10 }}>
+              <button className="composer-btn" onClick={goNext} disabled={loading}>
+                Next question
+              </button>
             </div>
           )}
-        </>
+        </div>
       )}
     </div>
   );

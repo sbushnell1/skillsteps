@@ -20,10 +20,10 @@ type Settings = {
   subjectSlug: string;
   skillSlug: string;
   skillTitle: string;
-  level: string; // "y6"
+  level: string;
   age: number;
   objectives: string[];
-  weaknesses: string[];      // objectiveIds
+  weaknesses: string[];
   langName?: string;
   langCode?: string;
 };
@@ -32,6 +32,16 @@ function mapPracticeToObjectiveDifficulty(
   d: Settings["difficulty"]
 ): "basic" | "intermediate" | "stretch" {
   return d === "warmup" ? "basic" : d === "standard" ? "intermediate" : "stretch";
+}
+
+function humanitiesLines(slug: string) {
+  const hum = slug === "history" || slug === "geography" || slug === "religion";
+  return hum
+    ? [
+        `Keep questions concrete and factual for primary pupils (recall, simple comparisons, short explanations).`,
+        `Avoid vague prompts like "what can you see..." or opinion-led questions.`,
+      ]
+    : [];
 }
 
 export async function POST(req: NextRequest) {
@@ -47,7 +57,7 @@ export async function POST(req: NextRequest) {
         correct: boolean;
         correctAnswer: string;
         rationale?: string;
-        objectiveId?: string; // <-- allow through
+        objectiveId?: string;
       }>;
     };
 
@@ -66,19 +76,8 @@ export async function POST(req: NextRequest) {
       settings.skillSlug
     );
 
-    console.log("[practice] settings:", {
-      level: settings.level,
-      subjectSlug: settings.subjectSlug,
-      skillSlug: settings.skillSlug,
-      uiDifficulty: settings.difficulty,
-      focusWeaknesses: settings.focusWeaknesses,
-      incomingWeaknessIds: settings.weaknesses,
-    });
-    console.log("[practice] yamlObjectives:", { count: yamlObjectives.length });
-
     const targetDiff = mapPracticeToObjectiveDifficulty(settings.difficulty);
 
-    // bias to supplied weak objectives (ids+tags)
     const weakIds = new Set(settings.weaknesses ?? []);
     const weakObjs = yamlObjectives.filter(o => weakIds.has(o.id));
     const weaknessTitles = weakObjs.map(o => o.title);
@@ -87,7 +86,6 @@ export async function POST(req: NextRequest) {
         ? Array.from(new Set(weakObjs.flatMap(o => [o.id, ...(o.tags ?? [])])))
         : [];
 
-    // avoid repeating already-used objectives in this run
     const usedIdsFromHistory = Array.from(
       new Set((history ?? []).map(h => h.objectiveId).filter(Boolean) as string[])
     );
@@ -103,10 +101,6 @@ export async function POST(req: NextRequest) {
           }) ?? yamlObjectives.find(o => !usedIdsFromHistory.includes(o.id)) ?? yamlObjectives[0] ?? null)
         : null;
 
-    console.log("[practice] chosen objective:", nextObj ? { id: nextObj.id, title: nextObj.title, diff: nextObj.difficulty } : null);
-    console.log("[practice] expandedWeaknessTags:", expandedWeaknessTags);
-    console.log("[practice] avoidIds:", usedIdsFromHistory);
-
     const languageLines =
       settings.subjectSlug === "languages" && settings.langName
         ? [
@@ -118,16 +112,17 @@ export async function POST(req: NextRequest) {
 
     const sysLines = [
       `You are an expert question writer and marker for ${settings.subject}, topic: ${settings.skillTitle}.`,
-      `Learner level: UK Year ${settings.level.replace(/^y/i, "")} (age ~${settings.age}).`,
-      `Write questions one at a time. Keep numbers simple and stay narrowly on-topic.`,
+      `Learner: Year ${settings.level.replace(/^y/i, "")} (age ~${settings.age}). Speak directly to the learner using "you".`,
+      `Keep language and numbers age-appropriate. Use short sentences and familiar contexts for this age.`,
+      `Write questions one at a time. Stay narrowly on-topic.`,
       `Difficulty setting: ${settings.difficulty} (${(
         { warmup: "simple numbers and direct steps", standard: "typical classroom problems", challenge: "trickier numbers or multi-step" } as const
       )[settings.difficulty]}).`,
       nextObj ? `CURRENT OBJECTIVE: ${nextObj.title}` : `CURRENT OBJECTIVE: (fallback — objectives not found)`,
       nextObj ? `Ensure the question directly assesses: "${nextObj.title}".` : "",
-      // anti-repetition + text-only
-      `Plain text only — no images, diagrams, PDFs, or “draw/see picture”. If a diagram would help, describe it in words.`,
+      `Plain text only — no images, diagrams, or “draw/see picture”. If a diagram would help, describe it briefly in words.`,
       `Vary question type across the session (direct answer, comparison, fill-the-blank, short word problem, true/false, 3-option multiple choice). Avoid reusing earlier phrasings or exact numbers.`,
+      ...humanitiesLines(settings.subjectSlug),
       ...languageLines,
       settings.focusWeaknesses && weaknessTitles.length
         ? `Focus more on these weak objectives: ${weaknessTitles.join(", ")}.`
@@ -154,7 +149,7 @@ export async function POST(req: NextRequest) {
       },
     };
 
-    const askedBefore = (history ?? []).map(h => h.question).slice(-6); // last few to steer variety
+    const askedBefore = (history ?? []).map(h => h.question).slice(-6);
 
     let userContent = "";
     if (mode === "init") {
@@ -166,6 +161,7 @@ export async function POST(req: NextRequest) {
     } else {
       userContent =
         `Grade the learner's last answer and then decide whether to finish or continue.\n` +
+        `Address the learner as "you" (not "the learner"). Keep rationale to one short sentence.\n` +
         (nextObj ? `Next question must assess: "${nextObj.title}".\n` : ``) +
         (askedBefore.length ? `Previously asked in this session: ${JSON.stringify(askedBefore)}\n` : ``) +
         `Last QA: ${JSON.stringify(last)}\n` +
@@ -175,15 +171,12 @@ export async function POST(req: NextRequest) {
         `Respond as JSON: ${JSON.stringify(schema.grade)}.`;
     }
 
-    console.log("[practice] sysLines:\n", sysLines);
-    console.log("[practice] userContent:\n", userContent);
-
     const resp = await fetch("https://api.openai.com/v1/chat/completions", {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${API_KEY}` },
       body: JSON.stringify({
         model: MODEL,
-        temperature: 0.6, // a little more variety
+        temperature: 0.6,
         response_format: { type: "json_object" },
         messages: [{ role: "system", content: sysLines }, { role: "user", content: userContent }],
       }),
@@ -234,7 +227,7 @@ export async function POST(req: NextRequest) {
         rationale: parsed.rationale,
         finish,
         question: finish ? undefined : String(parsed.question ?? ""),
-        objectiveId: finish ? undefined : (nextObj?.id ?? null), // <-- carry forward
+        objectiveId: finish ? undefined : (nextObj?.id ?? null),
         tips: finish ? String(parsed.tips ?? "") : undefined,
       };
       return new Response(JSON.stringify(out), { status: 200, headers: { "Content-Type": "application/json" } });

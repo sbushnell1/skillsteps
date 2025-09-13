@@ -19,15 +19,15 @@ const API_KEY = process.env.OPENAI_API_KEY!;
 type InitPayload = {
   mode: "init";
   level: string;
-  subject: string;       // subjectSlug
-  skill: string;         // skillSlug
+  subject: string;
+  skill: string;
   age: number;
-  total?: number;        // default 20
+  total?: number;
   distribution?: { basic: number; intermediate: number; stretch: number };
 };
 
 type GradeHistoryItem = {
-  i: number;           // index in plan
+  i: number;
   question: string;
   userAnswer: string;
   correct: boolean;
@@ -37,12 +37,12 @@ type GradeHistoryItem = {
 type GradePayload = {
   mode: "grade";
   plan: Array<{ id: string; title: string; difficulty: "basic" | "intermediate" | "stretch" }>;
-  index: number;         // 0-based index we just answered
+  index: number;
   last: { question: string; userAnswer: string };
   history: GradeHistoryItem[];
   level: string;
-  subject: string;       // subjectSlug
-  skill: string;         // skillSlug
+  subject: string;
+  skill: string;
   age: number;
 };
 
@@ -55,54 +55,41 @@ type SchemaGrade = {
   question?: string;
 };
 
-/* ---------------- Type guards ---------------- */
-
-function isInitPayload(x: unknown): x is InitPayload {
-  if (!x || typeof x !== "object") return false;
-  const o = x as Record<string, unknown>;
-  return o.mode === "init" && typeof o.level === "string" && typeof o.subject === "string" && typeof o.skill === "string";
-}
-
+/* ---------- Tiny type guards ---------- */
 const isString = (v: unknown): v is string => typeof v === "string";
 const isNumber = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
 const has = <K extends string>(obj: unknown, key: K): obj is Record<K, unknown> =>
   typeof obj === "object" && obj !== null && key in obj;
 
+function isInitPayload(x: unknown): x is InitPayload {
+  if (!x || typeof x !== "object") return false;
+  const o = x as Record<string, unknown>;
+  return o.mode === "init" && isString(o.level) && isString(o.subject) && isString(o.skill);
+}
 function isHistoryItem(it: unknown): it is GradeHistoryItem {
   if (!it || typeof it !== "object") return false;
   const o = it as Record<string, unknown>;
   return isNumber(o.i) && isString(o.question) && isString(o.userAnswer) && typeof o.correct === "boolean" && isString(o.correctAnswer);
 }
-
 function isGradePayload(x: unknown): x is GradePayload {
   if (typeof x !== "object" || x === null) return false;
-
   if (!has(x, "mode") || x.mode !== "grade") return false;
   if (!has(x, "plan") || !Array.isArray(x.plan)) return false;
   if (!has(x, "index") || !isNumber(x.index)) return false;
-
   if (!has(x, "last")) return false;
   const last = x.last;
   if (typeof last !== "object" || last === null) return false;
   if (!has(last, "question") || !isString(last.question)) return false;
   if (!has(last, "userAnswer") || !isString(last.userAnswer)) return false;
-
-  if (!has(x, "history") || !Array.isArray(x.history)) return false;
-  if (!x.history.every(isHistoryItem)) return false;
-
+  if (!has(x, "history") || !Array.isArray(x.history) || !x.history.every(isHistoryItem)) return false;
   if (!has(x, "level") || !isString(x.level)) return false;
   if (!has(x, "subject") || !isString(x.subject)) return false;
   if (!has(x, "skill") || !isString(x.skill)) return false;
-
   return true;
 }
 
-/* ----------- Minimal OpenAI response parsing ----------- */
-
-type ChatMessage = { content?: string };
-type ChatChoice  = { message?: ChatMessage };
-type ChatCompletion = { choices?: ChatChoice[] };
-
+/* ---------- Minimal response plucking ---------- */
+type ChatCompletion = { choices?: { message?: { content?: string } }[] };
 function getMessageContent(x: unknown): string {
   if (typeof x === "object" && x !== null) {
     const o = x as Partial<ChatCompletion>;
@@ -120,8 +107,8 @@ async function makeQuestion(args: {
   level: string;
   age: number;
   objectiveTitle: string;
-  askedBefore: string[]; // previous questions for this objective
-  varietyIndex: number;   // rotate style 0..5
+  askedBefore: string[];
+  varietyIndex: number;
 }): Promise<string> {
   const style = [
     "direct numeric answer",
@@ -134,11 +121,13 @@ async function makeQuestion(args: {
 
   const system =
     `You are an expert UK primary test writer for ${args.subjectSlug}, topic: ${args.skillTitle}.\n` +
-    `Learner: Year ${args.level.replace(/^y/i, "")} (age ~${args.age}).\n` +
+    `Learner: Year ${args.level.replace(/^y/i, "")} (about age ${args.age}).\n` +
     `Write ONE text-only question that directly assesses: "${args.objectiveTitle}".\n` +
-    `Vary style this turn: ${style}.\n` +
-    `Plain text only — do NOT reference pictures, diagrams or drawing. If a diagram would help, describe it in words.\n` +
-    `Avoid reusing earlier phrasings/numbers from the list below. Keep numbers small/age-appropriate.\n` +
+    `Keep language and concepts appropriate for a ${args.age}-year-old.\n` +
+    `Plain text only — no images, diagrams, or “look around you / draw a picture”. If a diagram would help, describe it briefly in words.\n` +
+    `Use neutral curriculum phrasing (avoid “in your school/classroom…”, “what can you see…”, etc.).\n` +
+    `Vary this turn’s style: ${style}.\n` +
+    `Avoid reusing earlier phrasings/numbers from the list below.\n` +
     `IMPORTANT: Output JSON ONLY with { "question": string }. No extra text.`;
 
   const user =
@@ -148,36 +137,33 @@ async function makeQuestion(args: {
     `Create the question now.\n` +
     `Respond ONLY as JSON { "question": "..." }`;
 
-  const resp = await fetch("https://api.openai.com/v1/chat/completions", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: `Bearer ${API_KEY}` },
-    body: JSON.stringify({
-      model: MODEL,
-      temperature: 0.7, // more variety for generation
-      response_format: { type: "json_object" },
-      messages: [{ role: "system", content: system }, { role: "user", content: user }]
-    })
-  });
+  try {
+    const resp = await fetch("https://api.openai.com/v1/chat/completions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${API_KEY}` },
+      body: JSON.stringify({
+        model: MODEL,
+        temperature: 0.7,
+        response_format: { type: "json_object" },
+        messages: [{ role: "system", content: system }, { role: "user", content: user }]
+      })
+    });
 
-  const data: unknown = await resp.json();
-  const content = getMessageContent(data);
-
-  let parsed: unknown = null;
-  try { parsed = JSON.parse(content); } catch { parsed = null; }
-
-  const q = (parsed as SchemaInit | null)?.question;
-  return typeof q === "string" && q.trim() ? q.trim() : "Write a short question for this objective.";
+    const data: unknown = await resp.json();
+    const content = getMessageContent(data);
+    const parsed = JSON.parse(content) as SchemaInit | null;
+    const q = parsed?.question;
+    return typeof q === "string" && q.trim() ? q.trim() : `Ask a short, age-appropriate question for: ${args.objectiveTitle}.`;
+  } catch (err) {
+    console.error("[test] makeQuestion error:", err);
+    return `Ask a short, age-appropriate question for: ${args.objectiveTitle}.`;
+  }
 }
 
 function isSchemaGrade(x: unknown): x is SchemaGrade {
   if (typeof x !== "object" || x === null) return false;
   const o = x as Record<string, unknown>;
-  return (
-    typeof o.correct === "boolean" &&
-    typeof o.correctAnswer === "string" &&
-    typeof o.rationale === "string" &&
-    typeof o.finish === "boolean"
-  );
+  return typeof o.correct === "boolean" && typeof o.correctAnswer === "string" && typeof o.rationale === "string" && typeof o.finish === "boolean";
 }
 
 async function gradeAnswer(args: {
@@ -190,39 +176,46 @@ async function gradeAnswer(args: {
 }): Promise<SchemaGrade> {
   const system =
     `You are a strict but kind UK primary test marker for ${args.subjectSlug}, topic: ${args.skillTitle}.\n` +
-    `Learner: Year ${args.level.replace(/^y/i, "")} (age ~${args.age}).\n` +
-    `Mark the answer as correct/incorrect. Keep rationale short. IMPORTANT: JSON ONLY: { correct, correctAnswer, rationale, finish }.`;
+    `Learner: Year ${args.level.replace(/^y/i, "")} (about age ${args.age}).\n` +
+    `Mark the answer as correct/incorrect. Keep rationale short and kid-friendly.\n` +
+    `IMPORTANT: JSON ONLY: { correct, correctAnswer, rationale, finish } (finish=false).`;
 
   const user =
     `Question: ${args.question}\n` +
     `Learner's answer: ${args.userAnswer}\n` +
     `Respond ONLY as JSON with fields: correct (boolean), correctAnswer (string), rationale (string), finish (boolean=false).`;
 
-  const resp = await fetch("https://api.openai.com/v1/chat/completions", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: `Bearer ${API_KEY}` },
-    body: JSON.stringify({
-      model: MODEL,
-      temperature: 0.2,
-      response_format: { type: "json_object" },
-      messages: [{ role: "system", content: system }, { role: "user", content: user }]
-    })
-  });
+  try {
+    const resp = await fetch("https://api.openai.com/v1/chat/completions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${API_KEY}` },
+      body: JSON.stringify({
+        model: MODEL,
+        temperature: 0.2,
+        response_format: { type: "json_object" },
+        messages: [{ role: "system", content: system }, { role: "user", content: user }]
+      })
+    });
 
-  const data: unknown = await resp.json();
-  const content = getMessageContent(data);
+    if (!resp.ok) {
+      const txt = await resp.text();
+      console.error("[test] grade upstream error:", resp.status, txt);
+      return { correct: false, correctAnswer: "", rationale: "I couldn't mark this one due to a temporary glitch. Let's continue!", finish: false };
+    }
 
-  let parsed: unknown = null;
-  try { parsed = JSON.parse(content); } catch { parsed = null; }
+    const data: unknown = await resp.json();
+    const content = getMessageContent(data);
 
-  if (isSchemaGrade(parsed)) return parsed;
+    let parsed: unknown = null;
+    try { parsed = JSON.parse(content); } catch { parsed = null; }
 
-  return {
-    correct: false,
-    correctAnswer: "",
-    rationale: "Couldn’t mark this one.",
-    finish: false,
-  };
+    if (isSchemaGrade(parsed)) return parsed;
+
+    return { correct: false, correctAnswer: "", rationale: "I couldn't mark this one.", finish: false };
+  } catch (err) {
+    console.error("[test] gradeAnswer error:", err);
+    return { correct: false, correctAnswer: "", rationale: "I couldn't mark this one due to a network hiccup.", finish: false };
+  }
 }
 
 /* ----------------- Route handler ----------------- */
@@ -243,7 +236,6 @@ export async function POST(req: NextRequest) {
         return new Response(JSON.stringify({ error: "No objectives for this skill" }), { status: 404 });
       }
 
-      // Size distribution to sum to "total"
       const sum = distribution.basic + distribution.intermediate + distribution.stretch;
       const scale = total / sum;
       const sized = {
@@ -251,7 +243,6 @@ export async function POST(req: NextRequest) {
         intermediate: Math.max(0, Math.round(distribution.intermediate * scale)),
         stretch: Math.max(0, Math.round(distribution.stretch * scale)),
       };
-      // Adjust rounding drift
       let drift = total - (sized.basic + sized.intermediate + sized.stretch);
       while (drift !== 0) {
         if (drift > 0) { sized.intermediate++; drift--; }
@@ -262,12 +253,10 @@ export async function POST(req: NextRequest) {
           else break;
         }
       }
-      console.log("[test:init] sized distribution:", sized);
 
       const chosen = chooseForTest({ objectives: all, distribution: sized });
       const plan = chosen.map(o => ({ id: o.id, title: o.title, difficulty: o.difficulty }));
 
-      // First question using objective 0 (no history yet)
       const firstObjective = plan[0];
       const q1 = await makeQuestion({
         subjectSlug: body.subject,
@@ -344,7 +333,7 @@ export async function POST(req: NextRequest) {
           };
         }).sort((a, b) => (a.consideredWeak === b.consideredWeak) ? a.accuracy - b.accuracy : (a.consideredWeak ? -1 : 1));
 
-        // Save both datasets
+        // Save both datasets (snapshot + trends)
         const runId = randomUUID();
         let saved = false;
         try {
@@ -409,7 +398,7 @@ export async function POST(req: NextRequest) {
         }), { status: 200, headers: { "Content-Type": "application/json" } });
       }
 
-      // Ask next question targeted to the plan’s next objective — with variety + memory
+      // Ask next question for the planned objective (anti-repetition)
       const nextObj = plan[nextIndex];
       const askedForThisObj = soFar
         .filter(r => plan[r.i]?.id === nextObj.id)
@@ -423,7 +412,7 @@ export async function POST(req: NextRequest) {
         age,
         objectiveTitle: nextObj.title,
         askedBefore: askedForThisObj,
-        varietyIndex: nextIndex, // rotate styles over the run
+        varietyIndex: nextIndex,
       });
 
       return new Response(JSON.stringify({
